@@ -61,7 +61,13 @@ function playTrack(track){
   panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderMore(){const part=filtered.slice(shown,shown+PAGE_SIZE);for(const t of part){const card=document.createElement("article");card.className="track";const cover=document.createElement("div");cover.className="cover";cover.textContent=(t.title.trim()[0]||"♪").toLocaleUpperCase("ru");const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-title";title.textContent=t.title;const artist=document.createElement("div");artist.className="track-artist";artist.textContent=t.artist||"Исполнитель не указан";info.append(title,artist);const play=document.createElement("button");play.type="button";play.className="open-track";play.textContent="СЛУШАТЬ ▶";play.setAttribute("aria-label","Слушать "+t.title+" во встроенном плеере");play.addEventListener("click",()=>playTrack(t));card.append(cover,info,play);$("list").append(card)}shown+=part.length;$("more").hidden=shown>=filtered.length}
-$("search").addEventListener("input",()=>{$("clear").hidden=!$("search").value;applySearch()});
+function handleSearchInput(){const value=$("search").value;$("clear").hidden=!value;applySearch()}
+$("search").addEventListener("input",handleSearchInput);
+$("search").addEventListener("change",handleSearchInput);
+$("search").addEventListener("search",handleSearchInput);
+$("search").addEventListener("paste",()=>{setTimeout(handleSearchInput,0)});
+$("search").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();handleSearchInput();$("search").blur()}});
+
 $("clear").addEventListener("click",()=>{$("search").value="";$("clear").hidden=true;applySearch();$("search").focus()});
 document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{activeFilter=btn.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));applySearch()}));
 $("more").addEventListener("click",renderMore);
