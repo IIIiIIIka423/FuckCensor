@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="FuckCensor — поиск оригинальных версий треков в каталоге.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>FuckCensor</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="FuckCensor — главная"><span class="brand-mark">F</span><span>Fuck<span class="muted">Censor</span></span></a>
+      <span class="status" id="status"><i></i> Подключение</span>
+    </header>
+    <section class="hero">
+      <p class="eyebrow">МУЗЫКА БЕЗ ЦЕНЗУРЫ</p>
+      <h1>Найди <span>оригинал.</span></h1>
+      <p class="intro">Ищи треки в каталоге оригинальных версий и открывай найденное в Яндекс Музыке.</p>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <input id="search" type="search" placeholder="Название трека или исполнитель" autocomplete="off" enterkeyhint="search">
+        <button id="clear" class="clear" aria-label="Очистить поиск" hidden>×</button>
+      </label>
+      <div class="filters" role="group" aria-label="Фильтр каталога">
+        <button class="filter active" data-filter="all">Все</button>
+        <button class="filter" data-filter="artist">С исполнителем</button>
+      </div>
+    </section>
+    <section class="results">
+      <div class="results-head"><h2 id="results-title">Каталог</h2><span id="count" class="count">Загрузка…</span></div>
+      <div id="message" class="message" role="status">Загружаем каталог оригинальных версий…</div>
+      <div id="list" class="list"></div>
+      <button id="more" class="more" hidden>Показать ещё</button>
+    </section>
+    <footer><span>FuckCensor</span><span>Каталог стороннего проекта · данные обновляются отдельно</span></footer>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
