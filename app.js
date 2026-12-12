@@ -34,7 +34,28 @@ async function load(){
     console.error(error);
   }
 }
-function applySearch(){const raw=$("search").value.trim();const idMatch=raw.match(/(?:^|\/)track\/(\d+)(?:[/?#]|$)|^(\d+)$/i);const requestedId=idMatch?(idMatch[1]||idMatch[2]):"";const q=requestedId?"":normalize(raw);filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(!q||normalize(t.title+" "+t.artist).includes(q)||requestedId===String(t.id)));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
+function extractTrackId(input){
+  let candidate=String(input||"").trim();
+  for(let i=0;i<4;i++){
+    try{
+      const url=new URL(candidate);
+      const nested=url.searchParams.get("q")||url.searchParams.get("url")||url.searchParams.get("redirect_url")||url.searchParams.get("target");
+      const match=url.pathname.match(/\/track\/(\d+)(?:\/|$)/i);
+      if(match)return match[1];
+      if(nested&&nested!==candidate){candidate=nested;continue;}
+      const pathMatch=decodeURIComponent(url.href).match(/\/track\/(\d+)(?:[/?#&]|$)/i);
+      if(pathMatch)return pathMatch[1];
+      break;
+    }catch{
+      const match=candidate.match(/\/track\/(\d+)(?:[/?#&]|$)/i)||candidate.match(/^(\d+)$/);
+      if(match)return match[1];
+      try{const decoded=decodeURIComponent(candidate);if(decoded!==candidate){candidate=decoded;continue;}}catch{}
+      break;
+    }
+  }
+  return "";
+}
+function applySearch(){const raw=$("search").value.trim();const requestedId=extractTrackId(raw);const q=requestedId?"":normalize(raw);filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(!q||normalize(t.title+" "+t.artist).includes(q)||requestedId===String(t.id)));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
 function playTrack(track){
   const panel=$("player");
   const frame=$("player-frame");
