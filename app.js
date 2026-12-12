@@ -35,20 +35,27 @@ async function load(){
   }
 }
 function extractTrackId(input){
-  const raw=String(input||"").trim();
-  const patterns=[/\/track\/(\d+)(?:[/?#&]|$)/i,/^(\d+)$/];
-  for(const pattern of patterns){const m=raw.match(pattern);if(m)return m[1]}
-  let decoded=raw;
-  try{decoded=decodeURIComponent(raw)}catch{}
-  for(const pattern of patterns){const m=decoded.match(pattern);if(m)return m[1]}
-  try{
-    const url=new URL(raw);
-    for(const key of ["q","url","redirect_url","target"]){
-      const value=url.searchParams.get(key);
-      if(value){const m=value.match(/\/track\/(\d+)(?:[/?#&]|$)/i)||value.match(/^(\d+)$/);if(m)return m[1]}
+  let candidate=String(input||"").trim();
+  // Google redirect links can contain a Yandex URL in the q parameter.
+  for(let depth=0;depth<5;depth++){
+    const direct=candidate.match(/(?:^|\/)track\/(\d+)(?:[/?#&]|$)/i)||candidate.match(/^\s*(\d+)\s*$/);
+    if(direct)return direct[1];
+    let next="";
+    try{
+      const parsed=new URL(candidate);
+      for(const key of ["q","url","u","target","redirect_url"]){
+        const value=parsed.searchParams.get(key);
+        if(value && value!==candidate){next=value;break;}
+      }
+    }catch{}
+    if(!next){
+      try{next=decodeURIComponent(candidate)}catch{}
     }
-  }catch{}
-  return "";
+    if(!next||next===candidate)break;
+    candidate=next;
+  }
+  const fallback=candidate.match(/\/track\/(\d+)/i);
+  return fallback?fallback[1]:"";
 }
 function applySearch(){const raw=$("search").value.trim();const requestedId=extractTrackId(raw);const q=requestedId?"":normalize(raw);filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(!q||normalize(t.title+" "+t.artist).includes(q)||requestedId===String(t.id)));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
 function playTrack(track){
