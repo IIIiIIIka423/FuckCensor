@@ -60,14 +60,22 @@ function extractTrackId(input){
 function applySearch(){const raw=$("search").value.trim();const requestedId=extractTrackId(raw);const q=requestedId?"":normalize(raw);filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(requestedId?requestedId===String(t.id):(!q||normalize(t.title+" "+t.artist).includes(q))));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=requestedId||q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
 function playTrack(track){
   const panel=$("player");
-  const frame=$("player-frame");
+  const audio=$("audio-player");
   $("player-title").textContent=track.title;
   $("player-artist").textContent=track.artist||"Исполнитель не указан";
-  frame.src="https://music.yandex.ru/iframe/#track/"+encodeURIComponent(track.id);$("open-yandex").href="https://music.yandex.ru/track/"+encodeURIComponent(track.id);
+  $("open-yandex").href="https://music.yandex.ru/track/"+encodeURIComponent(track.id);
+  $("player-note").textContent="Оригинальная версия из аудиокаталога FuckCensor.";
   panel.hidden=false;
   panel.scrollIntoView({behavior:"smooth",block:"start"});
+  audio.pause();
+  audio.src=track.audioUrl;
+  audio.load();
+  const playback=audio.play();
+  if(playback&&typeof playback.catch==="function"){
+    playback.catch(()=>{$("player-note").textContent="Автовоспроизведение не удалось. Нажми ▶ на аудиоплеере."});
+  }
 }
-function renderMore(){const part=filtered.slice(shown,shown+PAGE_SIZE);for(const t of part){const card=document.createElement("article");card.className="track";const cover=document.createElement("div");cover.className="cover";cover.textContent=(t.title.trim()[0]||"♪").toLocaleUpperCase("ru");const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-title";title.textContent=t.title;const artist=document.createElement("div");artist.className="track-artist";artist.textContent=t.artist||"Исполнитель не указан";info.append(title,artist);const play=document.createElement("button");play.type="button";play.className="open-track";play.textContent="СЛУШАТЬ ▶";play.setAttribute("aria-label","Слушать "+t.title+" во встроенном плеере");play.addEventListener("click",()=>playTrack(t));card.append(cover,info,play);$("list").append(card)}shown+=part.length;$("more").hidden=shown>=filtered.length}
+function renderMore(){const part=filtered.slice(shown,shown+PAGE_SIZE);for(const t of part){const card=document.createElement("article");card.className="track";const cover=document.createElement("div");cover.className="cover";cover.textContent=(t.title.trim()[0]||"♪").toLocaleUpperCase("ru");const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-title";title.textContent=t.title;const artist=document.createElement("div");artist.className="track-artist";artist.textContent=t.artist||"Исполнитель не указан";info.append(title,artist);const play=document.createElement("button");play.type="button";play.className="open-track";play.textContent="ОРИГИНАЛ ▶";play.setAttribute("aria-label","Слушать оригинал "+t.title);play.addEventListener("click",()=>playTrack(t));card.append(cover,info,play);$("list").append(card)}shown+=part.length;$("more").hidden=shown>=filtered.length}
 function handleSearchInput(){const value=$("search").value;$("clear").hidden=!value;applySearch()}
 $("search-submit").addEventListener("click",handleSearchInput);
 $("search").addEventListener("input",handleSearchInput);
@@ -79,6 +87,8 @@ $("search").addEventListener("keydown",event=>{if(event.key==="Enter"){event.pre
 $("clear").addEventListener("click",()=>{$("search").value="";$("clear").hidden=true;applySearch();$("search").focus()});
 document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{activeFilter=btn.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));applySearch()}));
 $("more").addEventListener("click",renderMore);
-$("player-close").addEventListener("click",()=>{$("player").hidden=true;$("player-frame").src="about:blank"});
+$("player-close").addEventListener("click",()=>{$("player").hidden=true;$("audio-player").pause();$("audio-player").removeAttribute("src");$("audio-player").load()});
+$("audio-player").addEventListener("error",()=>{$("player-note").textContent="Не удалось загрузить аудио. Попробуй открыть трек в Яндекс Музыке."});
+$("audio-player").addEventListener("canplay",()=>{$("player-note").textContent="Оригинальная версия готова к воспроизведению."});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
 load();
