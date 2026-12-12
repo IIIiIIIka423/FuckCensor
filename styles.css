@@ -11,3 +11,5 @@
 
 .official-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0 0 12px;padding:12px 14px;border-radius:10px;background:var(--accent);color:#171910;text-decoration:none;text-align:center;font-size:12px;font-weight:850;letter-spacing:.25px}
 .official-link:active{transform:translateY(1px)}
+
+.search-hint{margin:9px 2px 0;color:var(--muted);font-size:11px;line-height:1.45}
