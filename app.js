@@ -26,7 +26,7 @@ async function load(){
     tracks=data.filter(t=>t&&t.id&&t.title).map(t=>({...t,hasArtist:!!t.artist}));
     if(!tracks.length)throw Error("Каталог пуст");
     tracks.sort((a,b)=>a.title.localeCompare(b.title,"ru"));
-    setStatus("Каталог загружен","ready");
+    setStatus("Каталог загружен: "+tracks.length,"ready");
     applySearch();
   }catch(error){
     setStatus("Ошибка загрузки","error");
