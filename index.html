@@ -36,8 +36,8 @@
         <button id="player-close" class="player-close" type="button" aria-label="Закрыть плеер">×</button>
       </div>
       <a id="open-yandex" class="official-link" href="https://music.yandex.ru/" target="_blank" rel="noopener noreferrer">ОТКРЫТЬ В ЯНДЕКС МУЗЫКЕ ↗</a>
-      <iframe id="player-frame" title="Плеер Яндекс Музыки" allow="autoplay; encrypted-media; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <p class="player-note">Воспроизведение предоставляется встроенным плеером Яндекс Музыки.</p>
+      <audio id="audio-player" controls preload="none" playsinline></audio>
+      <p class="player-note" id="player-note">Оригинальный аудиофайл загружается из каталога проекта.</p>
     </section>
     <section class="results">
       <div class="results-head"><h2 id="results-title">Каталог</h2><span id="count" class="count">Загрузка…</span></div>
@@ -47,6 +47,6 @@
     </section>
     <footer><span>FuckCensor</span><span>Каталог стороннего проекта · данные обновляются отдельно</span></footer>
   </main>
-  <script src="./app.js?v=15" defer></script>
+  <script src="./app.js?v=16" defer></script>
 </body>
 </html>
