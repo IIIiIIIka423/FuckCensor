@@ -62,6 +62,7 @@ function playTrack(track){
 }
 function renderMore(){const part=filtered.slice(shown,shown+PAGE_SIZE);for(const t of part){const card=document.createElement("article");card.className="track";const cover=document.createElement("div");cover.className="cover";cover.textContent=(t.title.trim()[0]||"♪").toLocaleUpperCase("ru");const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-title";title.textContent=t.title;const artist=document.createElement("div");artist.className="track-artist";artist.textContent=t.artist||"Исполнитель не указан";info.append(title,artist);const play=document.createElement("button");play.type="button";play.className="open-track";play.textContent="СЛУШАТЬ ▶";play.setAttribute("aria-label","Слушать "+t.title+" во встроенном плеере");play.addEventListener("click",()=>playTrack(t));card.append(cover,info,play);$("list").append(card)}shown+=part.length;$("more").hidden=shown>=filtered.length}
 function handleSearchInput(){const value=$("search").value;$("clear").hidden=!value;applySearch()}
+$("search-submit").addEventListener("click",handleSearchInput);
 $("search").addEventListener("input",handleSearchInput);
 $("search").addEventListener("change",handleSearchInput);
 $("search").addEventListener("search",handleSearchInput);
