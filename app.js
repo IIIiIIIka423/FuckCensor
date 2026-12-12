@@ -19,28 +19,20 @@ function collectReadme(markdown){
   return [...map.values()];
 }
 async function load(){
-  const sources=[];
-  let errors=[];
   try{
-    const responses=await Promise.all(DATA_URLS.map(url=>fetch(url,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()})));
-    for(const data of responses)sources.push(...collect(data));
-  }catch(e){errors.push(e)}
-  try{
-    const res=await fetch(README_URL,{cache:"no-cache"});
-    if(!res.ok)throw Error("README HTTP "+res.status);
-    sources.push(...collectReadme(await res.text()));
-  }catch(e){errors.push(e)}
-  const unique=new Map();
-  for(const t of sources){
-    const old=unique.get(String(t.id));
-    if(!old)unique.set(String(t.id),t);
-    else unique.set(String(t.id),{...old,...t,artist:t.artist||old.artist,hasArtist:!!(t.artist||old.artist),cover:t.cover||old.cover});
+    const response=await fetch("./catalog.json",{cache:"no-cache"});
+    if(!response.ok)throw Error("HTTP "+response.status);
+    const data=await response.json();
+    tracks=data.filter(t=>t&&t.id&&t.title).map(t=>({...t,hasArtist:!!t.artist}));
+    if(!tracks.length)throw Error("Каталог пуст");
+    tracks.sort((a,b)=>a.title.localeCompare(b.title,"ru"));
+    setStatus("Каталог загружен","ready");
+    applySearch();
+  }catch(error){
+    setStatus("Ошибка загрузки","error");
+    $("message").textContent="Не удалось загрузить локальный каталог. Обнови страницу позже.";
+    console.error(error);
   }
-  tracks=[...unique.values()].sort((a,b)=>a.title.localeCompare(b.title,"ru"));
-  if(tracks.length){setStatus("Каталог загружен","ready");applySearch();return}
-  setStatus("Нет соединения","error");
-  $("message").textContent="Не удалось загрузить каталог. Проверь интернет-соединение и попробуй обновить страницу.";
-  console.error(errors);
 }
 function applySearch(){const q=normalize($("search").value.trim());filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(!q||normalize(t.title+" "+t.artist).includes(q)));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
 function renderMore(){const part=filtered.slice(shown,shown+PAGE_SIZE);for(const t of part){const card=document.createElement("article");card.className="track";const cover=document.createElement("div");cover.className="cover";cover.textContent=(t.title.trim()[0]||"♪").toLocaleUpperCase("ru");const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-title";title.textContent=t.title;const artist=document.createElement("div");artist.className="track-artist";artist.textContent=t.artist||"Исполнитель не указан";info.append(title,artist);const link=document.createElement("a");link.className="open-track";link.href="https://music.yandex.ru/track/"+encodeURIComponent(t.id);link.target="_blank";link.rel="noopener noreferrer";link.textContent="ОТКРЫТЬ ↗";link.setAttribute("aria-label","Открыть "+t.title+" в Яндекс Музыке");card.append(cover,info,link);$("list").append(card)}shown+=part.length;$("more").hidden=shown>=filtered.length}
