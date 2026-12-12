@@ -35,10 +35,20 @@ async function load(){
   }
 }
 function applySearch(){const q=normalize($("search").value.trim());filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(!q||normalize(t.title+" "+t.artist).includes(q)));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
-function renderMore(){const part=filtered.slice(shown,shown+PAGE_SIZE);for(const t of part){const card=document.createElement("article");card.className="track";const cover=document.createElement("div");cover.className="cover";cover.textContent=(t.title.trim()[0]||"♪").toLocaleUpperCase("ru");const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-title";title.textContent=t.title;const artist=document.createElement("div");artist.className="track-artist";artist.textContent=t.artist||"Исполнитель не указан";info.append(title,artist);const link=document.createElement("a");link.className="open-track";link.href="https://music.yandex.ru/track/"+encodeURIComponent(t.id);link.target="_blank";link.rel="noopener noreferrer";link.textContent="ОТКРЫТЬ ↗";link.setAttribute("aria-label","Открыть "+t.title+" в Яндекс Музыке");card.append(cover,info,link);$("list").append(card)}shown+=part.length;$("more").hidden=shown>=filtered.length}
+function playTrack(track){
+  const panel=$("player");
+  const frame=$("player-frame");
+  $("player-title").textContent=track.title;
+  $("player-artist").textContent=track.artist||"Исполнитель не указан";
+  frame.src="https://music.yandex.ru/iframe/#track/"+encodeURIComponent(track.id);
+  panel.hidden=false;
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderMore(){const part=filtered.slice(shown,shown+PAGE_SIZE);for(const t of part){const card=document.createElement("article");card.className="track";const cover=document.createElement("div");cover.className="cover";cover.textContent=(t.title.trim()[0]||"♪").toLocaleUpperCase("ru");const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-title";title.textContent=t.title;const artist=document.createElement("div");artist.className="track-artist";artist.textContent=t.artist||"Исполнитель не указан";info.append(title,artist);const play=document.createElement("button");play.type="button";play.className="open-track";play.textContent="СЛУШАТЬ ▶";play.setAttribute("aria-label","Слушать "+t.title+" во встроенном плеере");play.addEventListener("click",()=>playTrack(t));card.append(cover,info,play);$("list").append(card)}shown+=part.length;$("more").hidden=shown>=filtered.length}
 $("search").addEventListener("input",()=>{$("clear").hidden=!$("search").value;applySearch()});
 $("clear").addEventListener("click",()=>{$("search").value="";$("clear").hidden=true;applySearch();$("search").focus()});
 document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{activeFilter=btn.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));applySearch()}));
 $("more").addEventListener("click",renderMore);
+$("player-close").addEventListener("click",()=>{$("player").hidden=true;$("player-frame").src="about:blank"});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
 load();
