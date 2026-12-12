@@ -37,3 +37,15 @@ Do not add a fake “Connect” button or ask the user to paste a Yandex token. 
 - https://ym.marshal.dev/yandex_music.ynison/
 - https://github.com/MarshalX/yandex-music-api
 - https://github.com/trudenboy/ma-provider-yandex-ynison
+
+
+## OAuth and account connection review (2026-12)
+
+The current research does not justify adding a token-entry screen or using a third-party application's embedded OAuth client ID.
+
+- Yandex's official OAuth documentation says an application must be registered in Yandex OAuth before requesting access to user data. The app type and requested permissions matter.
+- Community Yandex Music clients document a device-code flow, but this is not evidence that an independent FuckCensor client has been approved or that Ynison access is a supported public integration.
+- The documented community implementation may rely on a built-in client ID from an existing Yandex Music app. FuckCensor must not impersonate another app or collect credentials/tokens in chat or in a public static site.
+- GitHub Pages still cannot host a private token store or a persistent Ynison WebSocket service.
+
+Next safe milestone: obtain a legitimate app registration/authorization route and deploy a trusted backend before attempting read-only account observation. Until then, the app supports user-provided track titles, artists, and Yandex track URLs/IDs; it does not monitor playback automatically.
