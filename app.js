@@ -35,24 +35,19 @@ async function load(){
   }
 }
 function extractTrackId(input){
-  let candidate=String(input||"").trim();
-  for(let i=0;i<4;i++){
-    try{
-      const url=new URL(candidate);
-      const nested=url.searchParams.get("q")||url.searchParams.get("url")||url.searchParams.get("redirect_url")||url.searchParams.get("target");
-      const match=url.pathname.match(/\/track\/(\d+)(?:\/|$)/i);
-      if(match)return match[1];
-      if(nested&&nested!==candidate){candidate=nested;continue;}
-      const pathMatch=decodeURIComponent(url.href).match(/\/track\/(\d+)(?:[/?#&]|$)/i);
-      if(pathMatch)return pathMatch[1];
-      break;
-    }catch{
-      const match=candidate.match(/\/track\/(\d+)(?:[/?#&]|$)/i)||candidate.match(/^(\d+)$/);
-      if(match)return match[1];
-      try{const decoded=decodeURIComponent(candidate);if(decoded!==candidate){candidate=decoded;continue;}}catch{}
-      break;
+  const raw=String(input||"").trim();
+  const patterns=[/\/track\/(\d+)(?:[/?#&]|$)/i,/^(\d+)$/];
+  for(const pattern of patterns){const m=raw.match(pattern);if(m)return m[1]}
+  let decoded=raw;
+  try{decoded=decodeURIComponent(raw)}catch{}
+  for(const pattern of patterns){const m=decoded.match(pattern);if(m)return m[1]}
+  try{
+    const url=new URL(raw);
+    for(const key of ["q","url","redirect_url","target"]){
+      const value=url.searchParams.get(key);
+      if(value){const m=value.match(/\/track\/(\d+)(?:[/?#&]|$)/i)||value.match(/^(\d+)$/);if(m)return m[1]}
     }
-  }
+  }catch{}
   return "";
 }
 function applySearch(){const raw=$("search").value.trim();const requestedId=extractTrackId(raw);const q=requestedId?"":normalize(raw);filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(!q||normalize(t.title+" "+t.artist).includes(q)||requestedId===String(t.id)));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
