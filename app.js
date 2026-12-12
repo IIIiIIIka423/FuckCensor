@@ -57,7 +57,7 @@ function extractTrackId(input){
   const fallback=candidate.match(/\/track\/(\d+)/i);
   return fallback?fallback[1]:"";
 }
-function applySearch(){const raw=$("search").value.trim();const requestedId=extractTrackId(raw);const q=requestedId?"":normalize(raw);filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(!q||normalize(t.title+" "+t.artist).includes(q)||requestedId===String(t.id)));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
+function applySearch(){const raw=$("search").value.trim();const requestedId=extractTrackId(raw);const q=requestedId?"":normalize(raw);filtered=tracks.filter(t=>(activeFilter==="all"||t.hasArtist)&&(requestedId?requestedId===String(t.id):(!q||normalize(t.title+" "+t.artist).includes(q))));shown=0;$("list").innerHTML="";$("count").textContent=filtered.length.toLocaleString("ru")+" треков";$("results-title").textContent=requestedId||q?"Результаты поиска":"Каталог";$("message").textContent=filtered.length?"":"Ничего не найдено. Попробуй изменить запрос.";renderMore()}
 function playTrack(track){
   const panel=$("player");
   const frame=$("player-frame");
