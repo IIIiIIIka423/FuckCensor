@@ -68,7 +68,11 @@ function playTrack(track){
   panel.hidden=false;
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   audio.pause();
-  audio.src=track.audioUrl;
+  audio.replaceChildren();
+  const source=document.createElement("source");
+  source.src=track.audioUrl;
+  source.type="audio/flac";
+  audio.append(source);
   audio.load();
   const playback=audio.play();
   if(playback&&typeof playback.catch==="function"){
@@ -87,7 +91,7 @@ $("search").addEventListener("keydown",event=>{if(event.key==="Enter"){event.pre
 $("clear").addEventListener("click",()=>{$("search").value="";$("clear").hidden=true;applySearch();$("search").focus()});
 document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{activeFilter=btn.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));applySearch()}));
 $("more").addEventListener("click",renderMore);
-$("player-close").addEventListener("click",()=>{$("player").hidden=true;$("audio-player").pause();$("audio-player").removeAttribute("src");$("audio-player").load()});
+$("player-close").addEventListener("click",()=>{$("player").hidden=true;$("audio-player").pause();$("audio-player").replaceChildren();$("audio-player").load()});
 $("audio-player").addEventListener("error",()=>{$("player-note").textContent="Не удалось загрузить аудио. Попробуй открыть трек в Яндекс Музыке."});
 $("audio-player").addEventListener("canplay",()=>{$("player-note").textContent="Оригинальная версия готова к воспроизведению."});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
