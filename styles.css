@@ -8,3 +8,6 @@
 .player-panel iframe{display:block;width:100%;height:180px;border:0;border-radius:10px;background:#fff}
 .player-note{font-size:11px;line-height:1.4;color:var(--muted);margin:10px 0 0}
 .open-track{border:0;cursor:pointer;font-family:inherit}
+
+.official-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0 0 12px;padding:12px 14px;border-radius:10px;background:var(--accent);color:#171910;text-decoration:none;text-align:center;font-size:12px;font-weight:850;letter-spacing:.25px}
+.official-link:active{transform:translateY(1px)}
