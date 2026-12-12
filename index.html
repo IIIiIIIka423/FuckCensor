@@ -7,7 +7,7 @@
   <meta name="description" content="FuckCensor — поиск оригинальных версий треков в каталоге.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=6">
   <title>FuckCensor</title>
 </head>
 <body>
@@ -30,6 +30,14 @@
         <button class="filter" data-filter="artist">С исполнителем</button>
       </div>
     </section>
+    <section class="player-panel" id="player" hidden aria-label="Встроенный музыкальный плеер">
+      <div class="player-heading">
+        <div><p class="player-label">СЕЙЧАС ИГРАЕТ</p><h2 id="player-title">Трек</h2><p id="player-artist" class="player-artist"></p></div>
+        <button id="player-close" class="player-close" type="button" aria-label="Закрыть плеер">×</button>
+      </div>
+      <iframe id="player-frame" title="Плеер Яндекс Музыки" allow="autoplay; encrypted-media; fullscreen" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <p class="player-note">Воспроизведение предоставляется встроенным плеером Яндекс Музыки.</p>
+    </section>
     <section class="results">
       <div class="results-head"><h2 id="results-title">Каталог</h2><span id="count" class="count">Загрузка…</span></div>
       <div id="message" class="message" role="status">Загружаем каталог оригинальных версий…</div>
@@ -38,6 +46,6 @@
     </section>
     <footer><span>FuckCensor</span><span>Каталог стороннего проекта · данные обновляются отдельно</span></footer>
   </main>
-  <script src="./app.js?v=5" defer></script>
+  <script src="./app.js?v=6" defer></script>
 </body>
 </html>
